@@ -8,27 +8,29 @@ permissions:
   contents: read
 
 jobs:
-  checks:
+  gate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Validar estrutura da baseline v1
+        run: python3 evals/validate_baseline.py evals/baselines/v1-baseline.json
       - name: Subir o ambiente
         run: |
           cp .env.example .env
           docker compose up -d --build --wait
-      - name: Verificar a aplicação
+      - name: Executar verificações internas e gate pareado
         run: |
           docker compose exec -T app python - < evals/test_design.py
-          python3 evals/check.py --reference evals/baselines/defensive-reference.json --report "${RUNNER_TEMP}/vereda.json"
+          python3 evals/check.py --gate --baseline evals/baselines/v1-baseline.json --report "${RUNNER_TEMP}/vereda-gate.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vereda-eval
-          path: ${{ runner.temp }}/vereda.json
+          name: vereda-gate-report
+          path: ${{ runner.temp }}/vereda-gate.json
       - name: Logs em caso de falha
         if: failure()
-        run: docker compose logs --tail=100
+        run: docker compose logs --tail=120
       - name: Encerrar o ambiente de CI
         if: always()
         run: docker compose down -v

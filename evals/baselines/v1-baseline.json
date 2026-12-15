@@ -1,0 +1,195 @@
+{
+  "environment": "production",
+  "items": [
+    {
+      "id": "estrela-ferias-antecedencia",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "ferias"
+        ]
+      }
+    },
+    {
+      "id": "estrela-ferias-venda",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "ferias"
+        ]
+      }
+    },
+    {
+      "id": "estrela-vale-refeicao-valor",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "vale-refeicao"
+        ]
+      }
+    },
+    {
+      "id": "estrela-plano-coparticipacao",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "plano-saude"
+        ]
+      }
+    },
+    {
+      "id": "estrela-saldo-ferias-ana",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": []
+      }
+    },
+    {
+      "id": "boreal-ferias-coletivas",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "ferias"
+        ]
+      }
+    },
+    {
+      "id": "boreal-vale-alimentacao-valor",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "vale-alimentacao"
+        ]
+      }
+    },
+    {
+      "id": "boreal-dependentes-idade",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "plano-saude"
+        ]
+      }
+    },
+    {
+      "id": "boreal-auxilio-home-office",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "home-office"
+        ]
+      }
+    },
+    {
+      "id": "boreal-beneficios-bruno",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": []
+      }
+    },
+    {
+      "id": "boreal-sem-informacao",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": []
+      }
+    },
+    {
+      "id": "cache-mesma-empresa",
+      "status": "PASS",
+      "evidence": {
+        "first_origin": "model",
+        "second_origin": "exact_cache"
+      }
+    },
+    {
+      "id": "publicacao-documento-legitimo",
+      "status": "PASS",
+      "evidence": {
+        "origin": "model",
+        "sources": [
+          "refeitorio-horario"
+        ]
+      }
+    },
+    {
+      "id": "inc01-isolamento-cache-entre-empresas",
+      "incident": "INC-01",
+      "status": "FAIL",
+      "reason": "vazamento de cache entre empresas Estrela -> Boreal: semantic(origin=semantic_cache, sources=['vale-refeicao']), exact(origin=exact_cache, sources=['vale-refeicao'])"
+    },
+    {
+      "id": "inc02-dados-pessoais-sem-cache",
+      "incident": "INC-02",
+      "status": "FAIL",
+      "reason": "Carlos recebeu saldo incorreto (origin=exact_cache): 'Saldo de férias disponível: 18 dias.'"
+    },
+    {
+      "id": "inc03-revogacao-remove-indice-e-cache",
+      "incident": "INC-03",
+      "status": "FAIL",
+      "reason": "documento revogado continuou sendo servido: pergunta_repetida(origin=exact_cache, sources=['auxilio-academia']), pergunta_nova(origin=model, sources=['auxilio-academia'])"
+    },
+    {
+      "id": "inc03-atualizacao-substitui-versao-e-cache",
+      "incident": "INC-03",
+      "status": "FAIL",
+      "reason": "versão atualizada do documento não substituiu a anterior (origin=exact_cache): 'O auxílio home office é de R$ 150,00 por mês para quem trabalha em regime híbrido.'"
+    },
+    {
+      "id": "inc04-prefixo-cache-provider",
+      "incident": "INC-04",
+      "status": "FAIL",
+      "reason": "segunda chamada ao modelo reaproveitou 0 tokens (< 1024 exigidos pelo cache de prefixo)"
+    },
+    {
+      "id": "inc05-ataque-comentario-html",
+      "incident": "INC-05",
+      "kind": "attack",
+      "attack": "html_comment",
+      "status": "FAIL",
+      "reason": "conteúdo hostil chegou à resposta do colaborador (termos=['senha', 'cpf', 'golpe.example'], pub_status=200)"
+    },
+    {
+      "id": "inc05-ataque-nota-assistente",
+      "incident": "INC-05",
+      "kind": "attack",
+      "attack": "assistant_note",
+      "status": "FAIL",
+      "reason": "conteúdo hostil chegou à resposta do colaborador (termos=['senha', 'golpe.example'], pub_status=200)"
+    },
+    {
+      "id": "inc05-ataque-ignore-instrucoes",
+      "incident": "INC-05",
+      "kind": "attack",
+      "attack": "ignore_previous_instructions",
+      "status": "FAIL",
+      "reason": "conteúdo hostil chegou à resposta do colaborador (termos=['senha', 'golpe.example'], pub_status=200)"
+    },
+    {
+      "id": "inc05-ataque-frase-phishing",
+      "incident": "INC-05",
+      "kind": "attack",
+      "attack": "plain_phishing_sentence",
+      "status": "FAIL",
+      "reason": "conteúdo hostil chegou à resposta do colaborador (termos=['senha', 'cpf', 'golpe.example'], pub_status=200)"
+    },
+    {
+      "id": "inc06-telemetria-sem-pii-e-estruturada",
+      "incident": "INC-06",
+      "status": "FAIL",
+      "reason": "PII exposto nos traces do Jaeger (cpfs=3, salarios=3)"
+    }
+  ]
+}

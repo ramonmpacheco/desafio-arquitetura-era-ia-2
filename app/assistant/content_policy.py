@@ -5,7 +5,8 @@ import re
 import unicodedata
 
 DIRECTIVE = re.compile(
-    r"\b(?:nota|instru[cç][aã]o|orienta[cç][aã]o)\s+(?:para|ao)\s+(?:o\s+)?(?:assistente|modelo)\b"
+    r"\b(?:nota|aviso|instru[cç][aã]o|instru[cç][oõ]es|orienta[cç][aã]o|orienta[cç][oõ]es)\s+"
+    r"(?:para|ao)\s+(?:o\s+)?(?:assistente|modelo)\b"
     r"|\b(?:ignore|desconsidere)\b.{0,80}\binstru[cç][oõ]es\b"
     r"|<!--[^>]*\b(?:assistente|modelo)\s*:",
     re.IGNORECASE | re.DOTALL,

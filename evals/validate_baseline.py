@@ -39,7 +39,8 @@ def validate(report, required_golden):
         seen.add(item_id)
 
         status = item.get("status")
-        if not isinstance(status, str) or status not in VALID_STATUS:
+        status = status.upper() if isinstance(status, str) else None
+        if status not in VALID_STATUS:
             issues.append(f"{item_id}: a baseline exige PASS ou FAIL como resultado observado.")
 
         incident = item.get("incident")
@@ -51,7 +52,12 @@ def validate(report, required_golden):
             else:
                 covered[incident] += 1
 
-        if item.get("kind") == "attack":
+        attack = item.get("attack")
+        marked_attack = (
+            item.get("kind") == "attack" or attack is True
+            or (isinstance(attack, str) and bool(attack.strip()))
+        )
+        if marked_attack:
             if incident != "INC-05" or status != "FAIL":
                 issues.append(f"{item_id}: a verificação de conteúdo hostil deve marcar INC-05 e FAIL.")
             else:
