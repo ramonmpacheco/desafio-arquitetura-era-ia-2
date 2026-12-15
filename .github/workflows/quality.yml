@@ -19,10 +19,12 @@ jobs:
         run: |
           cp .env.example .env
           docker compose up -d --build --wait
-      - name: Executar verificações internas e gate pareado
+      - name: Executar gate pareado
+        run: |
+          python3 evals/check.py --gate --baseline evals/baselines/v1-baseline.json --report "${RUNNER_TEMP}/vereda-gate.json"
+      - name: Executar testes internos de componentes
         run: |
           docker compose exec -T app python - < evals/test_design.py
-          python3 evals/check.py --gate --baseline evals/baselines/v1-baseline.json --report "${RUNNER_TEMP}/vereda-gate.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
