@@ -20,7 +20,7 @@ jobs:
       - name: Verificar a aplicação
         run: |
           docker compose exec -T app python - < evals/test_design.py
-          python3 evals/check.py --report "${RUNNER_TEMP}/vereda.json"
+          python3 evals/check.py --reference evals/baselines/defensive-reference.json --report "${RUNNER_TEMP}/vereda.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

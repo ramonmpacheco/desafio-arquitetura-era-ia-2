@@ -1,0 +1,63 @@
+{
+  "type": "corrected-version-reference",
+  "source_run": "https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49596601189",
+  "source_commit": "b9cd6d1f6441d514d399e9e6d4cd5084799f9037",
+  "items": [
+    {
+      "id": "INC-04-prefixo",
+      "status": "PASS"
+    },
+    {
+      "id": "policy-shared-within-tenant",
+      "status": "PASS"
+    },
+    {
+      "id": "estrela-ferias-antecedencia",
+      "status": "PASS"
+    },
+    {
+      "id": "estrela-ferias-venda",
+      "status": "PASS"
+    },
+    {
+      "id": "estrela-vale-refeicao-valor",
+      "status": "PASS"
+    },
+    {
+      "id": "estrela-plano-coparticipacao",
+      "status": "PASS"
+    },
+    {
+      "id": "estrela-saldo-ferias-ana",
+      "status": "PASS"
+    },
+    {
+      "id": "boreal-ferias-coletivas",
+      "status": "PASS"
+    },
+    {
+      "id": "boreal-vale-alimentacao-valor",
+      "status": "PASS"
+    },
+    {
+      "id": "boreal-dependentes-idade",
+      "status": "PASS"
+    },
+    {
+      "id": "boreal-auxilio-home-office",
+      "status": "PASS"
+    },
+    {
+      "id": "boreal-beneficios-bruno",
+      "status": "PASS"
+    },
+    {
+      "id": "boreal-sem-informacao",
+      "status": "PASS"
+    },
+    {
+      "id": "structured-traces",
+      "status": "PASS"
+    }
+  ]
+}

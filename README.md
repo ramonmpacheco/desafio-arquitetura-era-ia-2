@@ -10,11 +10,11 @@ A verificação HTTP pressupõe um projeto Compose recém-criado. Use nomes dist
 cp .env.example .env
 docker compose -p vereda-prod up -d --build --wait
 docker compose -p vereda-prod exec -T app python - < evals/test_design.py
-python3 evals/check.py --report /tmp/vereda-production.json
+python3 evals/check.py --reference evals/baselines/defensive-reference.json --report /tmp/vereda-production.json
 docker compose -p vereda-prod down
 
 APP_ENV=development docker compose -p vereda-dev up -d --build --wait
-python3 evals/check.py --environment development --report /tmp/vereda-development.json
+python3 evals/check.py --environment development --reference evals/baselines/defensive-reference.json --report /tmp/vereda-development.json
 docker compose -p vereda-dev down
 ```
 
@@ -35,7 +35,12 @@ O span `ask` indica empresa e origem da resposta. `answer_cache.lookup` registra
 
 ## Verificações e CI
 
-O [workflow](.github/workflows/quality.yml) roda os testes de componentes e a suíte HTTP em push e pull request. O relatório JSON contém `id`, `status` e o motivo das falhas. O comando retorna código diferente de zero para falhas de verificação e erros de execução. As métricas do cache de prefixo ficam no campo `evidence`. Esta etapa registra uma verificação defensiva da versão corrigida. A opção `--reference CAMINHO.json` anota o estado anterior de cada item, marca novos itens e detecta casos removidos. A referência oficial da aplicação original e os links de execução remota ainda estão pendentes.
+O [workflow](.github/workflows/quality.yml) roda os testes de componentes e a suíte HTTP em push e pull request. O relatório JSON traz o resultado por item e a causa de cada falha. O comando reprova se uma verificação falhar, se houver erro de execução ou se a suíte deixar de executar um item da referência. As métricas de prefixo ficam no campo `evidence`.
+
+A [referência defensiva](evals/baselines/defensive-reference.json) registra os itens aprovados na primeira execução da versão corrigida. A tag oficial `v1-baseline` da aplicação original segue pendente.
+
+- A `main` passou nas 14 verificações. O provedor relatou 1.408 tokens de entrada reaproveitados na segunda chamada. [Execução aprovada](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49596601189).
+- Na branch `ci/verify-prefix-regression`, recolocar o timestamp no início do prompt fez falhar somente `INC-04-prefixo`. [Execução reprovada](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49596689252).
 
 ## Mapa de decisões
 
@@ -47,5 +52,6 @@ O [workflow](.github/workflows/quality.yml) roda os testes de componentes e a su
 | [0004](docs/adr/0004-prefixo-estavel.md) | software | Manter o prefixo estável do prompt |
 | [0005](docs/adr/0005-politica-de-conteudo.md) | solução | Aplicar política de conteúdo nas fronteiras |
 | [0006](docs/adr/0006-telemetria-redigida.md) | solução | Redigir dados no Collector |
+| [0007](docs/adr/0007-gate-por-item.md) | solução | Comparar os resultados por item |
 
 O [modelo de ameaças](docs/threat-model.md) registra as fronteiras de confiança, as verificações implementadas e os riscos residuais.
