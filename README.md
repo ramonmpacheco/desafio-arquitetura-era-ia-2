@@ -92,8 +92,8 @@ Cada execução grava um JSON com `environment`, `baseline` (no modo `--gate`), 
 
 ### Execuções no GitHub Actions ([.github/workflows/quality.yml](.github/workflows/quality.yml))
 
-- **Execução aprovada na `main`:** [Run aprovado na `main`](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49596601189)
-- **Execução reprovada com correção desfeita de propósito:** [Run reprovado por regressão intencional](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49596689252)
+- **Execução aprovada na `main` (23/23 itens no gate pareado):** [Run #49624986884](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49624986884)
+- **Execução reprovada com correção do `INC-01` desfeita de propósito ([PR #1](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/pull/1)):** [Run #49625542342](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49625542342)
 
 ## Mapa de decisões
 
