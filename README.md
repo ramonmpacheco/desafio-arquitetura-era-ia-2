@@ -37,7 +37,7 @@ O span `ask` indica empresa e origem da resposta. `answer_cache.lookup` registra
 
 O [workflow](.github/workflows/quality.yml) roda os testes de componentes e a suíte HTTP em push e pull request. O relatório JSON traz o resultado por item e a causa de cada falha. O comando reprova se uma verificação falhar, se houver erro de execução ou se a suíte deixar de executar um item da referência. As métricas de prefixo ficam no campo `evidence`.
 
-A [referência defensiva](evals/baselines/defensive-reference.json) registra os itens aprovados na primeira execução da versão corrigida. A tag oficial `v1-baseline` da aplicação original segue pendente.
+A [referência defensiva](evals/baselines/defensive-reference.json) registra os itens aprovados na primeira execução da versão corrigida. A tag oficial `v1-baseline` da aplicação original segue pendente. As medições de saúde e custo das duas versões e o roteiro para completar o relatório estão na [documentação da baseline manual](docs/baseline-manual.md).
 
 - A `main` passou nas 14 verificações. O provedor relatou 1.408 tokens de entrada reaproveitados na segunda chamada. [Execução aprovada](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49596601189).
 - Na branch `ci/verify-prefix-regression`, recolocar o timestamp no início do prompt fez falhar somente `INC-04-prefixo`. [Execução reprovada](https://github.com/ramonmpacheco/desafio-arquitetura-era-ia-2/actions/runs/49596689252).

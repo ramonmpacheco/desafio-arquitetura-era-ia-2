@@ -1,0 +1,36 @@
+{
+  "type": "partial-operational-evidence",
+  "commit": "09a79b49a0460dae6b6d53312d2446de91d209b6",
+  "observed_at_utc": "2026-12-15T17:12:39+00:00",
+  "items": [
+    {
+      "id": "health",
+      "status": "PASS",
+      "evidence": {
+        "http_status": 200
+      }
+    },
+    {
+      "id": "INC-04-prefixo",
+      "incident": "INC-04",
+      "status": "PASS",
+      "evidence": {
+        "minimum_cached_tokens": 1024,
+        "calls": [
+          {
+            "input_tokens": 1653,
+            "cached_tokens": 0,
+            "output_tokens": 41,
+            "cost_usd": 0.0045425
+          },
+          {
+            "input_tokens": 1667,
+            "cached_tokens": 1408,
+            "output_tokens": 35,
+            "cost_usd": 0.0013495
+          }
+        ]
+      }
+    }
+  ]
+}
