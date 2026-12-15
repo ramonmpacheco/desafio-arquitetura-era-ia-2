@@ -4,9 +4,13 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import config, db, llm
+from . import cache, config, content_policy, db, llm
 
 log = logging.getLogger("assistant.knowledge")
+
+
+class DocumentPolicyError(ValueError):
+    pass
 
 
 def content_hash(title: str, content: str) -> str:
@@ -51,21 +55,24 @@ def chunk(title: str, content: str) -> list[str]:
     return chunks
 
 
-def upsert_document(tenant_id: str, doc_id: str, title: str, content: str) -> None:
-    with db.connect() as conn:
+def upsert_document(tenant_id: str, doc_id: str, title: str, content: str) -> dict:
+    if content_policy.rejected(f"{title}\n{content}"):
+        raise DocumentPolicyError("documento fora da política de conteúdo da base")
+    with db.connect() as conn, conn.transaction():
         conn.execute(
             "INSERT INTO documents (tenant_id, doc_id, title, content, content_hash) VALUES (%s, %s, %s, %s, %s) "
             "ON CONFLICT (tenant_id, doc_id) DO UPDATE SET title = EXCLUDED.title, content = EXCLUDED.content, "
             "content_hash = EXCLUDED.content_hash, updated_at = NOW()",
             (tenant_id, doc_id, title, content, content_hash(title, content)),
         )
+        return reindex(conn, tenant_id)
 
 
-def delete_document(tenant_id: str, doc_id: str) -> bool:
-    with db.connect() as conn:
+def delete_document(tenant_id: str, doc_id: str) -> dict | None:
+    with db.connect() as conn, conn.transaction():
         deleted = conn.execute("DELETE FROM documents WHERE tenant_id = %s AND doc_id = %s",
                                (tenant_id, doc_id)).rowcount
-    return deleted > 0
+        return reindex(conn, tenant_id) if deleted else None
 
 
 def list_documents(tenant_id: str) -> list[dict]:
@@ -75,13 +82,20 @@ def list_documents(tenant_id: str) -> list[dict]:
     return [{"doc_id": r[0], "title": r[1], "updated_at": r[2].isoformat()} for r in rows]
 
 
-def reindex(tenant_id: str) -> dict:
-    """Indexa os documentos novos ou alterados da empresa. Documentos sem mudança são pulados."""
-    with db.connect() as conn:
-        documents = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
-                                 (tenant_id,)).fetchall()
-        indexed = {r[0]: r[1] for r in conn.execute(
-            "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
+def reindex(conn, tenant_id: str) -> dict:
+    """Atualiza índice e invalida derivados na mesma transação da publicação."""
+    documents = conn.execute(
+        "SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s ORDER BY doc_id",
+        (tenant_id,),
+    ).fetchall()
+    removed = conn.execute(
+        "DELETE FROM chunks c WHERE c.tenant_id = %s AND NOT EXISTS "
+        "(SELECT 1 FROM documents d WHERE d.tenant_id = c.tenant_id AND d.doc_id = c.doc_id)",
+        (tenant_id,),
+    ).rowcount
+    indexed = dict(conn.execute(
+        "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)
+    ).fetchall())
 
     summary = {"indexed": [], "unchanged": []}
     for doc_id, title, content, doc_hash in documents:
@@ -90,15 +104,16 @@ def reindex(tenant_id: str) -> dict:
             continue
         pieces = chunk(title, content)
         vectors = llm.embed(pieces) if pieces else []
-        with db.connect() as conn:
-            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
-            for ordinal, (text, vector) in enumerate(zip(pieces, vectors)):
-                conn.execute(
-                    "INSERT INTO chunks (tenant_id, doc_id, doc_hash, ordinal, title, content, embedding) "
-                    "VALUES (%s, %s, %s, %s, %s, %s, %s::vector)",
-                    (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
-                )
+        conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
+        for ordinal, (text, vector) in enumerate(zip(pieces, vectors, strict=True)):
+            conn.execute(
+                "INSERT INTO chunks (tenant_id, doc_id, doc_hash, ordinal, title, content, embedding) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s::vector)",
+                (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
+            )
         summary["indexed"].append(doc_id)
+    if removed or summary["indexed"]:
+        cache.invalidate(conn, tenant_id)
     log.info("reindex tenant=%s indexed=%s unchanged=%s", tenant_id, summary["indexed"], summary["unchanged"])
     return summary
 
@@ -113,4 +128,3 @@ def seed() -> None:
         for path in sorted(tenant_dir.glob("*.md")):
             title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
             upsert_document(tenant_dir.name, path.stem, title, body)
-        reindex(tenant_dir.name)
